@@ -2,7 +2,7 @@
 
 Node.js / Express / PostgreSQL / pg / EJSで作成した学生向けQ&Aサイトです。基本機能と発展課題A・B・C・E・Gを実装しています。いいね・通知・画像投稿はありません。
 
-**提出はまだ完了していません。** オンライン公開先での確認と、本人の声による解説動画の提出が必要です。機能が実装されていても得点を保証するものではありません。
+**提出はまだ完了していません。** 公開アプリは [まなびQ](https://qa-app-tksb.onrender.com/) です。本人の声による解説動画の提出が必要です。機能が実装されていても得点を保証するものではありません。
 
 ## ローカルで起動する
 
@@ -115,7 +115,7 @@ git push -u origin main
 ## 提出と未完了事項
 
 - GitHubリポジトリURL：[kmc2428-byte/qa-app](https://github.com/kmc2428-byte/qa-app)。
-- 公開WebアプリURL：未デプロイ。Renderのログイン・DB/Web Service作成と公開先での実測が必要。
+- 公開WebアプリURL：[まなびQ](https://qa-app-tksb.onrender.com/)。
 - 解説動画URL：未収録。本人の声で、GitHub上の実コードを示して5分程度説明する。
 - ローカル統合テストとブラウザ検証の結果はチェックリストを参照。
 
