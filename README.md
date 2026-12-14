@@ -88,7 +88,13 @@ git push -u origin main
 
 認証を求められたらGitHubが案内する認証方法を使用してください。トークンをソースコードに書かないでください。プッシュ後、GitHubでroutes/questions.jsを開けることを確認します。提出URLは作成・プッシュの成功後に確定します。
 
-## オンライン公開（Renderの例）
+## 無料構成で公開する
+
+[Renderでデプロイを開始](https://render.com/deploy?repo=https://github.com/kmc2428-byte/qa-app)。ログイン後、Blueprintのプレビューで Web Service と Postgres が両方 Free であることを確認して適用します。支払い方法の追加や有料プランが求められたら中断してください。リポジトリの render.yaml がDB接続先を内部接続で渡し、Sessionの秘密鍵を生成します。サービスが Live になったら表示された HTTPS URL で下記の手順7〜9を実行します。
+
+無料DBは作成後30日で期限を迎えます。採点日まで利用できる時期に作成してください。無料Webサービスは15分間アクセスがないと休止し、次の初回表示に約1分かかることがあります。[Render無料枠の仕様](https://render.com/docs/free)
+
+## 手動で設定する場合
 
 このアプリは静的サイトではありません。Node.jsのWeb ServiceとPostgreSQLの両方が必要です。以下は2026-12-08に公式資料を参照した手順です。プランの費用・DBの保存期限・スリープ条件は契約時に確認してください。
 
@@ -108,7 +114,7 @@ git push -u origin main
 
 ## 提出と未完了事項
 
-- GitHubリポジトリURL：提出時にこのリポジトリのURLを記入。
+- GitHubリポジトリURL：[kmc2428-byte/qa-app](https://github.com/kmc2428-byte/qa-app)。
 - 公開WebアプリURL：未デプロイ。Renderのログイン・DB/Web Service作成と公開先での実測が必要。
 - 解説動画URL：未収録。本人の声で、GitHub上の実コードを示して5分程度説明する。
 - ローカル統合テストとブラウザ検証の結果はチェックリストを参照。

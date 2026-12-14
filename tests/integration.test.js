@@ -153,14 +153,15 @@ test('実PostgreSQL・HTTP統合テスト', { timeout: 180000 }, async (t) => {
     assert.equal((await guest.request('/?category=bad')).status,400);
   });
   await t.test('入力上限: 日本語10000文字の質問作成・編集・回答と超過拒否', async () => {
-    const longText = 'あ'.repeat(10000);
-    const response = await alice.request('/questions', {title: prefix+' 長文', content: longText, category:'授業'});
+    const longText = 'あ'.repeat(9998) + '\n終';
+    const formText = longText.replace('\n', '\r\n'); // ブラウザはフォームの改行をCRLFで送る。
+    const response = await alice.request('/questions', {title: prefix+' 長文', content: formText, category:'授業'});
     assert.equal(response.status,303);
     const id = Number(response.location.split('/').pop());
     assert.equal((await pool.query('SELECT content FROM questions WHERE id=$1',[id])).rows[0].content,longText);
     assert.equal((await alice.request('/questions/'+id+'/edit',{title:prefix+' 長文変更',content:'漢'.repeat(10000),category:'その他'})).status,303);
     assert.equal((await pool.query('SELECT content FROM questions WHERE id=$1',[id])).rows[0].content,'漢'.repeat(10000));
-    assert.equal((await bob.request('/answers/question/'+id,{content:longText})).status,303);
+    assert.equal((await bob.request('/answers/question/'+id,{content:formText})).status,303);
     assert.equal((await pool.query('SELECT content FROM answers WHERE question_id=$1',[id])).rows[0].content,longText);
     assert.equal((await alice.request('/questions',{title:'超過',content:longText+'あ',category:'授業'})).status,400);
     assert.equal((await alice.request('/questions/'+id+'/edit',{title:'超過',content:longText+'あ',category:'授業'})).status,400);

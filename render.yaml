@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: manabi-qa
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm ci
+    startCommand: npm run db:init && npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: TRUST_PROXY
+        value: "1"
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: manabi-qa-db
+          property: connectionString
+databases:
+  - name: manabi-qa-db
+    region: singapore
+    plan: free
+    postgresMajorVersion: "17"
+    ipAllowList: []

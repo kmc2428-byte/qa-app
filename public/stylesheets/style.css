@@ -75,6 +75,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .tagline,.muted,.meta {
   color:var(--muted);
 }
+.username,.meta,.muted {
+  overflow-wrap:anywhere;
+}
 .tagline,.username,.meta,.note {
   font-size:14px;
 }

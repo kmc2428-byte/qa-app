@@ -1,6 +1,6 @@
 const crypto = require('node:crypto');
 const categories = ['授業', '課外活動', 'その他'];
-function text(value) { return typeof value === 'string' ? value.trim() : ''; }
+function text(value) { return typeof value === 'string' ? value.replace(/\r\n/g, '\n').trim() : ''; }
 function validId(value) {
   return typeof value === 'string' && /^[1-9]\d{0,9}$/.test(value) && Number(value) <= 2147483647;
 }
