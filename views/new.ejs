@@ -1,0 +1,4 @@
+<%- include('partials/header') %>
+<section class="narrow"><a class="back" href="/">質問一覧に戻る</a><h1>質問する</h1><p class="muted">小さな疑問も、ここから一緒に解決。</p>
+<form class="panel" action="/questions" method="post"><%- include('partials/question-form', { submitLabel: '質問を投稿', cancelUrl: '/' }) %></form></section>
+<%- include('partials/footer') %>

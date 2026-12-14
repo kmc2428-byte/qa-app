@@ -1,0 +1,5 @@
+<%- include('partials/header') %>
+<section class="auth panel"><p class="eyebrow">まなびQへようこそ</p><h1>ログイン</h1>
+<% if (error) { %><p class="alert" role="alert"><%= error %></p><% } %>
+<form action="/login" method="post"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><label for="username">ユーザー名</label><input id="username" name="username" autocomplete="username" required maxlength="30" value="<%= username %>"><label for="password">パスワード</label><input id="password" name="password" type="password" autocomplete="current-password" required><button>ログイン</button></form><p class="muted">はじめての方は<a href="/register">ユーザー登録</a></p></section>
+<%- include('partials/footer') %>

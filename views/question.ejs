@@ -1,0 +1,20 @@
+<%- include('partials/header') %>
+<div class="narrow"><a class="back" href="/">質問一覧に戻る</a>
+<article class="panel detail"><div class="meta"><span class="badge <%= question.is_resolved ? 'resolved' : '' %>"><%= question.is_resolved ? '解決済み' : '未解決' %></span><span><%= question.category %></span></div><h1><%= question.title %></h1><p class="meta"><span><%= question.username %></span><time><%= formatDate(question.created_at) %></time></p><div class="prose"><%= question.content %></div>
+<% const isOwner = currentUser && currentUser.id === question.user_id; %>
+<% if (isOwner) { %><div class="owner-actions">
+<a class="button secondary" href="/questions/<%= question.id %>/edit">編集</a>
+<form action="/questions/<%= question.id %>/status" method="post"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="is_resolved" value="<%= question.is_resolved ? 'false' : 'true' %>"><button class="secondary"><%= question.is_resolved ? '未解決に戻す' : '解決済みにする' %></button></form>
+<form action="/questions/<%= question.id %>/delete" method="post" data-confirm="質問とすべての回答を削除します。よろしいですか？"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="text-button danger">質問を削除</button></form>
+</div><p class="muted note">解決状態とベストアンサーは、それぞれ独立して変更できます。</p><% } %>
+</article>
+<div class="list-heading"><h2>回答</h2><span class="muted"><%= answers.length %> 件</span></div>
+<% if (!answers.length) { %><p class="panel muted">まだ回答はありません。知っていることを共有してみましょう。</p><% } %>
+<% answers.forEach(function(answer) { const best = question.best_answer_id === answer.id; %>
+<article class="panel answer <%= best ? 'best' : '' %>" id="answer-<%= answer.id %>">
+<% if (best) { %><p class="best-label">✓ ベストアンサー</p><% } %><p class="meta"><strong><%= answer.username %></strong><time><%= formatDate(answer.created_at) %></time></p><div class="prose"><%= answer.content %></div>
+<div class="owner-actions"><% if (isOwner) { %><form action="/questions/<%= question.id %>/best-answer" method="post"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="answer_id" value="<%= best ? '' : answer.id %>"><button class="secondary"><%= best ? 'ベストアンサーを解除' : 'ベストアンサーに選ぶ' %></button></form><% } %>
+<% if (currentUser && currentUser.id === answer.user_id) { %><form action="/answers/<%= answer.id %>/delete" method="post" data-confirm="この回答を削除しますか？"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="text-button danger">回答を削除</button></form><% } %></div></article>
+<% }); %>
+<section class="panel"><h2>回答を投稿</h2><% if (currentUser) { %><form action="/answers/question/<%= question.id %>" method="post"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><p class="muted">回答者：<%= currentUser.username %></p><label for="answer">回答内容 <span class="muted">必須・10000文字以内</span></label><textarea id="answer" name="content" rows="6" required maxlength="10000"></textarea><button>回答を投稿</button></form><% } else { %><p>回答するには<a href="/login">ログイン</a>してください。</p><% } %></section>
+</div><%- include('partials/footer') %>

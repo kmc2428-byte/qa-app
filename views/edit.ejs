@@ -1,0 +1,4 @@
+<%- include('partials/header') %>
+<section class="narrow"><h1>質問を編集</h1>
+<form class="panel" action="/questions/<%= question.id %>/edit" method="post"><%- include('partials/question-form', { submitLabel: '変更を保存', cancelUrl: '/questions/' + question.id }) %></form></section>
+<%- include('partials/footer') %>
