@@ -36,7 +36,6 @@ router.post('/login', async (req, res, next) => {
     if (!user || !(await bcrypt.compare(password, user.password_hash))) {
       return res.status(401).render('login', { title: 'ログイン', username, error: 'ユーザー名またはパスワードが違います。' });
     }
-    // ログイン前のSession IDを破棄し、新しいIDに切り替える。
     req.session.regenerate((err) => {
       if (err) return next(err);
       req.session.user = { id: user.id, username: user.username };

@@ -2,7 +2,6 @@ const express = require('express');
 const pool = require('../db');
 const { requireLogin, checkId, validId, errorPage, questionInput, validQuestion } = require('../middleware');
 const router = express.Router();
-// 編集・削除・状態変更の前に、質問の存在と所有者をサーバー側で確認する。
 async function requireOwner(req, res, next) {
   try {
     const result = await pool.query('SELECT * FROM questions WHERE id = $1', [req.params.id]);
@@ -15,7 +14,6 @@ async function requireOwner(req, res, next) {
 router.get('/new', requireLogin, (req, res) => res.render('new', {
   title: '質問する', question: { title: '', content: '', category: '授業' }, error: ''
 }));
-// Create：フォーム値を検証し、ログイン中のユーザーIDで登録する。
 router.post('/', requireLogin, async (req, res, next) => {
   const question = questionInput(req.body);
   if (!validQuestion(question)) return res.status(400).render('new', {
@@ -40,7 +38,6 @@ router.get('/:id', checkId, async (req, res, next) => {
 });
 router.get('/:id/edit', requireLogin, checkId, requireOwner, (req, res) =>
   res.render('edit', { title: '質問を編集', question: req.question, error: '' }));
-// Update：URLのidで対象を決め、WHEREで所有者も再確認して更新する。
 router.post('/:id/edit', requireLogin, checkId, requireOwner, async (req, res, next) => {
   const question = questionInput(req.body);
   question.id = req.params.id;
@@ -54,7 +51,6 @@ router.post('/:id/edit', requireLogin, checkId, requireOwner, async (req, res, n
     res.redirect(303, '/questions/' + req.params.id);
   } catch (err) { next(err); }
 });
-// Delete：関連回答の削除はschema.sqlのON DELETE CASCADEに任せる。
 router.post('/:id/delete', requireLogin, checkId, requireOwner, async (req, res, next) => {
   try {
     const result = await pool.query('DELETE FROM questions WHERE id = $1 AND user_id = $2', [req.params.id, req.session.user.id]);
@@ -75,7 +71,6 @@ router.post('/:id/best-answer', requireLogin, checkId, requireOwner, async (req,
   const answerId = req.body.answer_id;
   if (answerId !== '' && !validId(answerId)) return errorPage(res, 400, '回答IDが正しくありません。');
   try {
-    // EXISTSと複合外部キーで、この質問に属する回答だけを選択できる。
     const result = await pool.query(`UPDATE questions SET best_answer_id = $1
       WHERE id = $2 AND user_id = $3 AND ($1::int IS NULL OR EXISTS
         (SELECT 1 FROM answers WHERE id = $1 AND question_id = $2))`,

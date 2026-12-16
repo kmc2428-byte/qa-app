@@ -1,4 +1,3 @@
-// 実DB・実HTTPで検証する。アプリ用DBの誤使用を防ぐため専用URLを必須にする。
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { fork } = require('node:child_process');
@@ -94,7 +93,6 @@ test('実PostgreSQL・HTTP統合テスト', { timeout: 180000 }, async (t) => {
     for (const id of ['abc','-1','0','1x','99999999999999999999']) assert.equal((await guest.request('/questions/'+id)).status,400);
   });
   await t.test('基本③・B: 編集・他人と未ログインの直接操作拒否', async () => {
-    // 未ログイン時も有効なCSRFトークンで送り、認証チェックを個別に検証する。
     await guest.request('/login');
     assert.equal((await guest.request('/questions',{title:'a',content:'b',category:'授業'})).status,401);
     for (const route of ['edit','delete','status','best-answer']) {
@@ -154,7 +152,7 @@ test('実PostgreSQL・HTTP統合テスト', { timeout: 180000 }, async (t) => {
   });
   await t.test('入力上限: 日本語10000文字の質問作成・編集・回答と超過拒否', async () => {
     const longText = 'あ'.repeat(9998) + '\n終';
-    const formText = longText.replace('\n', '\r\n'); // ブラウザはフォームの改行をCRLFで送る。
+    const formText = longText.replace('\n', '\r\n');
     const response = await alice.request('/questions', {title: prefix+' 長文', content: formText, category:'授業'});
     assert.equal(response.status,303);
     const id = Number(response.location.split('/').pop());
@@ -171,7 +169,6 @@ test('実PostgreSQL・HTTP統合テスト', { timeout: 180000 }, async (t) => {
   await t.test('再初期化・アイドル後の再接続・連続閲覧', async () => {
     await pool.query(await fs.readFile(path.join(root, 'schema.sql'), 'utf8'));
     assert.equal((await pool.query('SELECT id FROM questions WHERE id=$1',[q1])).rowCount,1);
-    // pgのアイドル接続解放（標準10秒）の後に接続を作り直せるか確認する。
     await new Promise(resolve => setTimeout(resolve,11000));
     const responses = await Promise.all(Array.from({length:20},()=>fetch(base+'/questions/'+q1)));
     for (const response of responses) { assert.equal(response.status,200); await response.text(); }

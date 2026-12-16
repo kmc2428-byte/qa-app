@@ -15,7 +15,6 @@ if (!process.env.SESSION_SECRET || process.env.SESSION_SECRET.length < 32 ||
 }
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
-// Session読込前のエラー画面でもヘッダーを表示できるようにする。
 app.locals.currentUser = null;
 app.locals.csrfToken = '';
 app.set('trust proxy', process.env.TRUST_PROXY === '1' ? 1 : false);
@@ -25,7 +24,6 @@ app.use(helmet({
   contentSecurityPolicy: { directives: { 'upgrade-insecure-requests': production ? [] : null } }
 }));
 app.use(express.static(path.join(__dirname, 'public')));
-// 日本語10000文字はURLエンコードで約90KBになる。文字数は各ルートで別途検証する。
 app.use(express.urlencoded({ extended: false, limit: '256kb', parameterLimit: 20 }));
 app.use(session({
   name: 'qa.sid', secret: process.env.SESSION_SECRET,
@@ -42,7 +40,6 @@ app.use((req, res, next) => {
   next();
 });
 app.use(csrf);
-// 1インスタンス向け。ログイン・登録への総当たりを制限する。
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, limit: 30, standardHeaders: 'draft-8', legacyHeaders: false,
   skip: (req) => req.method !== 'POST',
@@ -55,13 +52,11 @@ app.use('/questions', require('./routes/questions'));
 app.use('/answers', require('./routes/answers'));
 app.use((req, res) => errorPage(res, 404, 'ページが見つかりません。'));
 app.use((err, req, res, next) => {
-  // パスワード・Cookie・入力本文・接続URLをログに含めない。
   console.error(JSON.stringify({ event: 'request_failed', time: new Date().toISOString(),
     name: err.name, code: err.code, type: err.type, causeCode: err.cause && err.cause.code,
     timeout: /timeout|timed out/i.test(err.message || ''), method: req.method,
     route: req.route ? req.route.path : 'middleware' }));
   if (res.headersSent) return next(err);
-  // bodyのサイズ超過なども、内部情報を出さず表示する。
   let status = 500;
   if (err.status === 413) status = 413;
   if (err.status === 400) status = 400;
@@ -73,7 +68,6 @@ app.use((err, req, res, next) => {
   errorPage(res, status, messages[status]);
 });
 async function start() {
-  // DB停止・未初期化のままHTTPサーバーを起動しない。
   try {
     await pool.query('SELECT id FROM users LIMIT 0');
     await pool.query('SELECT id, best_answer_id FROM questions LIMIT 0');

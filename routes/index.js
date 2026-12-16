@@ -9,10 +9,8 @@ router.get('/', async (req, res, next) => {
       !['', 'resolved', 'unresolved'].includes(filters.status) || !['newest', 'answers'].includes(filters.sort)) {
     return errorPage(res, 400, '検索条件が正しくありません。');
   }
-  // SQLの構造は固定。ユーザーの入力値はすべてプレースホルダーで渡す。
   let orderBy = 'q.created_at DESC, q.id DESC';
   if (filters.sort === 'answers') orderBy = 'answer_count DESC, q.created_at DESC, q.id DESC';
-  // % と _ も通常の文字として検索できるようにエスケープする。
   const keyword = '%' + filters.q.replace(/[\\%_]/g, '\\$&') + '%';
   let resolved = null;
   if (filters.status === 'resolved') resolved = true;

@@ -1,4 +1,3 @@
--- PostgreSQL 15以上。既存テーブルやデータを削除しない。
 BEGIN;
 CREATE TABLE IF NOT EXISTS users (
   id SERIAL PRIMARY KEY,
@@ -23,8 +22,6 @@ CREATE TABLE IF NOT EXISTS answers (
   created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
   UNIQUE (question_id, id)
 );
--- 質問IDと回答IDの組で参照し、他の質問の回答が選ばれるのをDBでも防ぐ。
--- 回答削除時はbest_answer_idだけをNULLにする（PostgreSQL 15以上）。
 DO $$ BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_constraint
                  WHERE conname = 'questions_best_answer_fk'
