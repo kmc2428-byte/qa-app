@@ -1,6 +1,7 @@
 require('dotenv').config({ quiet: true });
 const { Pool } = require('pg');
 if (!process.env.DATABASE_URL) throw new Error('DATABASE_URLを設定してください。');
+// PostgreSQL接続プールの作成
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
   ssl: process.env.DATABASE_SSL === 'true' ? { rejectUnauthorized: true } : undefined,
@@ -11,4 +12,5 @@ const pool = new Pool({
 pool.on('error', (err) => console.error(JSON.stringify({ event: 'idle_database_error',
   time: new Date().toISOString(), code: err.code, name: err.name,
   timeout: /timeout|timed out/i.test(err.message || '') })));
+// 接続プールの公開
 module.exports = pool;
