@@ -64,19 +64,25 @@ router.post('/:id/edit', requireLogin, checkId, requireOwner, async (req, res, n
   });
   try {
     //質問データの更新
+    //質問IDと投稿者IDで更新対象を指定
     const result = await pool.query(`UPDATE questions SET title = $1, content = $2, category = $3
       WHERE id = $4 AND user_id = $5`, [question.title, question.content, question.category, req.params.id, req.session.user.id]);
     if (!result.rowCount) return errorPage(res, 404, '質問が見つかりません。');
+    //更新後の画面遷移
     res.redirect(303, '/questions/' + req.params.id);
   } catch (err) { next(err); }
 });
+//質問の削除処理
 router.post('/:id/delete', requireLogin, checkId, requireOwner, async (req, res, next) => {
   try {
+    //質問データの削除
     const result = await pool.query('DELETE FROM questions WHERE id = $1 AND user_id = $2', [req.params.id, req.session.user.id]);
     if (!result.rowCount) return errorPage(res, 404, '質問が見つかりません。');
+    //一覧画面へ戻る
     res.redirect(303, '/');
   } catch (err) { next(err); }
 });
+//解決状態の変更
 router.post('/:id/status', requireLogin, checkId, requireOwner, async (req, res, next) => {
   if (!['true', 'false'].includes(req.body.is_resolved)) return errorPage(res, 400, '解決状態が正しくありません。');
   try {
@@ -86,6 +92,7 @@ router.post('/:id/status', requireLogin, checkId, requireOwner, async (req, res,
     res.redirect(303, '/questions/' + req.params.id);
   } catch (err) { next(err); }
 });
+//ベストアンサーの設定
 router.post('/:id/best-answer', requireLogin, checkId, requireOwner, async (req, res, next) => {
   const answerId = req.body.answer_id;
   if (answerId !== '' && !validId(answerId)) return errorPage(res, 400, '回答IDが正しくありません。');

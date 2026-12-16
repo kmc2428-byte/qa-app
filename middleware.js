@@ -7,21 +7,26 @@ function validId(value) {
 function errorPage(res, status, message) {
   return res.status(status).render('error', { title: 'エラー', status, message });
 }
+//ログイン確認
 function requireLogin(req, res, next) {
   if (!req.session.user) return errorPage(res, 401, 'この操作にはログインが必要です。');
   next();
 }
+//IDの形式確認
 function checkId(req, res, next) {
   if (!validId(req.params.id)) return errorPage(res, 400, 'IDの形式が正しくありません。');
   next();
 }
+//質問フォームの入力値整理
 function questionInput(body) {
   return { title: text(body.title), content: text(body.content), category: text(body.category) };
 }
+//質問データの検証
 function validQuestion(data) {
   return data.title.length > 0 && data.title.length <= 120 &&
     data.content.length > 0 && data.content.length <= 10000 && categories.includes(data.category);
 }
+//CSRF対策
 function csrf(req, res, next) {
   if (!req.session.csrfToken) req.session.csrfToken = crypto.randomBytes(32).toString('hex');
   res.locals.csrfToken = req.session.csrfToken;

@@ -1,9 +1,11 @@
 BEGIN;
+-- ユーザーテーブル
 CREATE TABLE IF NOT EXISTS users (
   id SERIAL PRIMARY KEY,
   username VARCHAR(30) NOT NULL UNIQUE CHECK (length(btrim(username)) > 0),
   password_hash TEXT NOT NULL
 );
+-- 質問テーブル
 CREATE TABLE IF NOT EXISTS questions (
   id SERIAL PRIMARY KEY,
   user_id INTEGER NOT NULL REFERENCES users(id),
@@ -14,14 +16,17 @@ CREATE TABLE IF NOT EXISTS questions (
   best_answer_id INTEGER,
   created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
+-- 回答テーブル
 CREATE TABLE IF NOT EXISTS answers (
   id SERIAL PRIMARY KEY,
+  -- 関連回答の連鎖削除
   question_id INTEGER NOT NULL REFERENCES questions(id) ON DELETE CASCADE,
   user_id INTEGER NOT NULL REFERENCES users(id),
   content TEXT NOT NULL CHECK (length(btrim(content)) BETWEEN 1 AND 10000),
   created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
   UNIQUE (question_id, id)
 );
+-- ベストアンサーの参照制約
 DO $$ BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_constraint
                  WHERE conname = 'questions_best_answer_fk'
@@ -33,6 +38,7 @@ DO $$ BEGIN
 END $$;
 CREATE INDEX IF NOT EXISTS questions_created_idx ON questions(created_at DESC);
 CREATE INDEX IF NOT EXISTS answers_question_idx ON answers(question_id);
+-- セッションテーブル
 CREATE TABLE IF NOT EXISTS session (
   sid VARCHAR NOT NULL PRIMARY KEY,
   sess JSON NOT NULL,

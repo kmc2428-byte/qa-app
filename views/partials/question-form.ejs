@@ -2,9 +2,12 @@
 <input type="hidden" name="_csrf" value="<%= csrfToken %>">
 <p class="muted">投稿者：<strong><%= currentUser.username %></strong></p>
 <label for="title">タイトル <span class="muted">必須・120文字以内</span></label>
+<%# タイトル入力欄 -%>
 <input id="title" name="title" value="<%= question.title %>" required maxlength="120" placeholder="何について知りたいですか？">
 <label for="category">カテゴリ <span class="muted">必須</span></label>
+<%# カテゴリ選択欄 -%>
 <select id="category" name="category" required><% categories.forEach(function(category) { %><option value="<%= category %>" <%= question.category === category ? 'selected' : '' %>><%= category %></option><% }); %></select>
 <label for="content">質問の内容 <span class="muted">必須・10000文字以内</span></label>
+<%# 質問内容入力欄 -%>
 <textarea id="content" name="content" rows="10" required maxlength="10000" placeholder="困っていること、試したことを具体的に書きましょう。"><%= question.content %></textarea>
 <div class="actions"><button type="submit"><%= submitLabel %></button><a href="<%= cancelUrl %>">キャンセル</a></div>

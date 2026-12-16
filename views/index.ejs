@@ -1,5 +1,7 @@
 <%- include('partials/header') %>
+<%# 新規質問へのリンク -%>
 <section class="hero"><div><p class="eyebrow">学生のための Q&A</p><h1>その疑問を、<br>学びのきっかけに。</h1><p class="muted">授業も、課外活動も。わからないことを聞いてみよう。</p></div><a class="button" href="<%= currentUser ? '/questions/new' : '/login' %>">質問する</a></section>
+<%# 検索フォーム -%>
 <form class="panel search" action="/" method="get" role="search">
   <div class="keyword"><label for="q">キーワード</label><input id="q" name="q" value="<%= filters.q %>" maxlength="200" placeholder="タイトル・内容から探す"></div>
   <div><label for="category">カテゴリ</label><select id="category" name="category"><option value="">すべて</option><% categories.forEach(function(category) { %><option <%= filters.category === category ? 'selected' : '' %>><%= category %></option><% }); %></select></div>
@@ -11,6 +13,7 @@
 <% if (questions.length === 0) { %>
   <section class="panel empty"><h3>質問が見つかりませんでした</h3><p class="muted">検索条件を変えるか、新しい質問を投稿してみましょう。</p></section>
 <% } %>
+<%# 質問一覧 -%>
 <div class="question-list"><% questions.forEach(function(question) { %>
 <article class="question-card"><div class="card-main"><div class="meta"><span class="badge <%= question.is_resolved ? 'resolved' : '' %>"><%= question.is_resolved ? '解決済み' : '未解決' %></span><span><%= question.category %></span></div><h3><a href="/questions/<%= question.id %>"><%= question.title %></a></h3><p class="excerpt"><%= question.content.slice(0, 110) %></p><p class="meta"><span><%= question.username %></span><time datetime="<%= question.created_at.toISOString() %>"><%= formatDate(question.created_at) %></time></p></div><div class="answer-count"><strong><%= question.answer_count %></strong><span>回答</span></div></article>
 <% }); %></div>
