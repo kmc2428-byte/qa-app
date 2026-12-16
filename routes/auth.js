@@ -1,7 +1,7 @@
 const express = require('express');
 const bcrypt = require('bcrypt');
 const pool = require('../db');
-const { text, errorPage } = require('../middleware');
+const { text, errorPage } = require('../request-helpers');
 const router = express.Router();
 router.get('/register', (req, res) => res.render('register', { title: 'ユーザー登録', error: '', username: '' }));
 router.get('/login', (req, res) => res.render('login', { title: 'ログイン', error: '', username: '' }));

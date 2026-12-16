@@ -22,3 +22,11 @@ GitHubの同じリポジトリで、Vercel用の変更を vercel ブランチに
 
 - ブランチを分けても同じDBに書き込めてしまうのはなぜでしょうか。実際の保存先を決める値は DATABASE_URL です。
 - 接続先を変更してもSQLを使い続けられるのはなぜでしょうか。NeonもPostgreSQLを提供し、pgを通じて同じテーブル構成を利用できます。
+
+## 公開結果
+
+[第22回の公開サイト](https://qa-app-lesson22.vercel.app/) は Vercel Hobby と Neon Free を利用しています。GitHubの vercel ブランチからCLIで公開しました。更新時は対象プロジェクトを確認して再度 vercel --prod を実行します。
+
+初回の500エラーは Vercel がルートの middleware.js をルーティング用の特殊なファイルとして認識したためです。共通処理を request-helpers.js に改名し、app.js と routes 内の auth.js、index.js、questions.js、answers.js の require 先を変更しました。各処理の内容は同じです。README と解説、チェックリスト内のファイル名も合わせました。
+
+再公開後、公開URLで登録・重複拒否・ログイン・ログアウト、質問の作成・表示・編集・削除、回答、権限、検索・並べ替え、ベストアンサー、解決状態、再ログイン後の保持、関連回答削除を確認しました。テスト質問と回答は削除済みです。

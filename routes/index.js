@@ -1,6 +1,6 @@
 const express = require('express');
 const pool = require('../db');
-const { categories, text, errorPage } = require('../middleware');
+const { categories, text, errorPage } = require('../request-helpers');
 const router = express.Router();
 router.get('/', async (req, res, next) => {
   const filters = { q: text(req.query.q), category: text(req.query.category),

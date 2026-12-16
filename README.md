@@ -46,7 +46,7 @@ node -e "console.log(require('node:crypto').randomBytes(48).toString('hex'))"
 | routes/answers.js | 回答の登録・削除 |
 | routes/index.js | 一覧、検索、並べ替え |
 | routes/auth.js | 登録・ログイン・ログアウト |
-| middleware.js | 入力検証、ログイン必須、CSRF |
+| request-helpers.js | 入力検証、ログイン必須、CSRF |
 | views/ | EJS画面。表示はエスケープする |
 | public/ | CSSと削除確認用JavaScript |
 | scripts/init-db.js | schema.sqlを実行 |

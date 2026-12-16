@@ -74,7 +74,7 @@ app.jsでフォーム本文を解析し、Sessionを読み込み、CSRFトーク
 
 A：routes/auth.js、app.js、sessionテーブル。登録時にbcrypt.hash(password, 12)でハッシュ化し、ログイン時にbcrypt.compare()で照合します。平文パスワードは保存しません。Session IDは成功時にregenerate()で再生成し、PostgreSQLにSessionを保存します。ユーザー名の重複はUNIQUE制約で防ぎ、23505エラーを表示に変換します。
 
-B：middleware.jsのrequireLogin、questions.jsのrequireOwner、answers.jsのuser_id比較。EJSのボタン表示も分けますが、認可の本体はサーバー側です。
+B：request-helpers.jsのrequireLogin、questions.jsのrequireOwner、answers.jsのuser_id比較。EJSのボタン表示も分けますが、認可の本体はサーバー側です。
 
 C：questions.jsの`/:id/best-answer`。質問1行にbest_answer_idを1つだけ保存します。空文字ならNULLとして解除します。EXISTSで対象の回答が同じ質問に属することを確認します。schema.sqlの複合外部キーでも同じ関係を保証します。回答の削除は設定解除になります。is_resolvedには触れません。
 
@@ -85,7 +85,7 @@ G：schema.sqlのboolean型is_resolved、questions.jsの`/:id/status`。true/fal
 ## 安全対策の読み方
 
 - EJSの`<%= ... %>`は入力値をエスケープします。`<%- ... %>`は固定のpartialをincludeする箇所だけに使います。
-- middleware.jsのcsrfはSessionにランダムなトークンを保存し、すべてのPOSTでフォームの値と照合します。
+- request-helpers.jsのcsrfはSessionにランダムなトークンを保存し、すべてのPOSTでフォームの値と照合します。
 - Session CookieはHttpOnly・SameSite=Lax、本番のみSecureです。HTTPSの本番で使用してください。
 - app.jsのhelmetはHTTPヘッダーを設定します。インラインJavaScriptを使わないため削除確認は外部のmain.jsです。
 - ログイン・登録POSTは15分30回に制限します。現構成は1インスタンス向けです。

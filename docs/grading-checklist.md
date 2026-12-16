@@ -33,7 +33,7 @@
 | 0件時メッセージ | 1 | index.ejs | 存在しない単語で検索 | 「質問が見つかりませんでした」 | 成功 |
 | Express・GET/POST | 3 | app.js、routes各ファイル | GET画面とPOST操作を実HTTPで実行 | 200/303等を検証 | 成功 |
 | PostgreSQL・pg・再起動後保持 | 4 | db.js、schema.sql | アプリプロセス終了→新プロセスで再起動 | 質問・回答・状態・Sessionを保持 | 成功 |
-| 未入力時のサーバー拒否 | 1 | middleware.js、questions.js、answers.js | 空白タイトル/本文/回答、不正カテゴリ、長すぎるタイトルを直接POST | 400、登録拒否 | 成功 |
+| 未入力時のサーバー拒否 | 1 | request-helpers.js、questions.js、answers.js | 空白タイトル/本文/回答、不正カテゴリ、長すぎるタイトルを直接POST | 400、登録拒否 | 成功 |
 | 存在しない質問ID | 1 | checkId、questions.js | 不存在IDとabc/0/-1/巨大IDをGET | 不存在404、不正形式400 | 成功 |
 | 公開先でDBのCRUDが動作 | 3 | README公開手順、環境変数対応 | 公開URLで登録・取得・更新・削除 | 公開HTTPS上で投稿・詳細・編集・削除後404を確認 | 成功 |
 

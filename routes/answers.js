@@ -1,6 +1,6 @@
 const express = require('express');
 const pool = require('../db');
-const { requireLogin, checkId, text, errorPage } = require('../middleware');
+const { requireLogin, checkId, text, errorPage } = require('../request-helpers');
 const router = express.Router();
 router.post('/question/:id', requireLogin, checkId, async (req, res, next) => {
   const content = text(req.body.content);

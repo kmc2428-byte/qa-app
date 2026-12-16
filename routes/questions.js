@@ -1,6 +1,6 @@
 const express = require('express');
 const pool = require('../db');
-const { requireLogin, checkId, validId, errorPage, questionInput, validQuestion } = require('../middleware');
+const { requireLogin, checkId, validId, errorPage, questionInput, validQuestion } = require('../request-helpers');
 const router = express.Router();
 // 編集・削除・状態変更の前に、質問の存在と所有者をサーバー側で確認する。
 async function requireOwner(req, res, next) {

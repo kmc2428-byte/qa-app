@@ -6,7 +6,7 @@ const PgSession = require('connect-pg-simple')(session);
 const helmet = require('helmet');
 const { rateLimit } = require('express-rate-limit');
 const pool = require('./db');
-const { csrf, categories, errorPage } = require('./middleware');
+const { csrf, categories, errorPage } = require('./request-helpers');
 const app = express();
 const production = process.env.NODE_ENV === 'production';
 if (!process.env.SESSION_SECRET || process.env.SESSION_SECRET.length < 32 ||
