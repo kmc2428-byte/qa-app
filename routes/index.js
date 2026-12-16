@@ -2,6 +2,7 @@ const express = require('express');
 const pool = require('../db');
 const { categories, text, errorPage } = require('../middleware');
 const router = express.Router();
+// 質問一覧・検索
 router.get('/', async (req, res, next) => {
   const filters = { q: text(req.query.q), category: text(req.query.category),
     status: text(req.query.status), sort: text(req.query.sort) || 'newest' };
@@ -16,6 +17,7 @@ router.get('/', async (req, res, next) => {
   if (filters.status === 'resolved') resolved = true;
   if (filters.status === 'unresolved') resolved = false;
   try {
+    //質問データの取得
     const result = await pool.query(`
       SELECT q.*, u.username, COUNT(a.id)::int AS answer_count
       FROM questions q JOIN users u ON q.user_id = u.id
@@ -24,6 +26,7 @@ router.get('/', async (req, res, next) => {
         AND ($2::text = '' OR q.category = $2)
         AND ($3::boolean IS NULL OR q.is_resolved = $3)
       GROUP BY q.id, u.username ORDER BY ${orderBy}`, [keyword, filters.category, resolved]);
+    // 一覧画面の表示
     res.render('index', { title: '質問一覧', questions: result.rows, filters });
   } catch (err) { next(err); }
 });
