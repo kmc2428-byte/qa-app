@@ -5,6 +5,7 @@ const session = require('express-session');
 const PgSession = require('connect-pg-simple')(session);
 const helmet = require('helmet');
 const { rateLimit } = require('express-rate-limit');
+// DB接続
 const pool = require('./db');
 const { csrf, categories, errorPage } = require('./middleware');
 const app = express();
@@ -13,6 +14,7 @@ if (!process.env.SESSION_SECRET || process.env.SESSION_SECRET.length < 32 ||
     process.env.SESSION_SECRET.startsWith('replace-with')) {
   throw new Error('SESSION_SECRETにはランダムな32文字以上の値を設定してください。');
 }
+// EJSの設定
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
 app.locals.currentUser = null;
@@ -24,7 +26,9 @@ app.use(helmet({
   contentSecurityPolicy: { directives: { 'upgrade-insecure-requests': production ? [] : null } }
 }));
 app.use(express.static(path.join(__dirname, 'public')));
+// フォームデータの解析
 app.use(express.urlencoded({ extended: false, limit: '256kb', parameterLimit: 20 }));
+// セッション管理
 app.use(session({
   name: 'qa.sid', secret: process.env.SESSION_SECRET,
   store: new PgSession({ pool, tableName: 'session' }),
@@ -45,6 +49,7 @@ const authLimiter = rateLimit({
   skip: (req) => req.method !== 'POST',
   handler: (req, res) => errorPage(res, 429, '試行回数が多すぎます。15分後に再試行してください。')
 });
+// ルーティング
 app.use(['/login', '/register'], authLimiter);
 app.use('/', require('./routes/auth'));
 app.use('/', require('./routes/index'));
@@ -82,6 +87,7 @@ async function start() {
     process.exitCode = 1;
     return;
   }
+// ルーティング
   const server = app.listen(process.env.PORT || 3000, () => {
     console.log('Q&Aアプリ: http://localhost:' + server.address().port);
     if (process.send) process.send({ port: server.address().port });
